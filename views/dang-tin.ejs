@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng Tin Mới - BÓNG ĐÁ 24H</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #121212; color: white; font-family: 'Segoe UI', sans-serif; }
+        .container { background-color: #1e1e1e !important; border: 1px solid #333; }
+        .form-control, .form-select { 
+            background-color: #2b2b2b !important; 
+            border: 1px solid #444 !important; 
+            color: white !important; 
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #e21e22 !important;
+            box-shadow: 0 0 0 0.25rem rgba(226, 30, 34, 0.25) !important;
+        }
+        label { color: #bbb; }
+        .btn-success { background-color: #e21e22; border: none; font-weight: bold; }
+        .btn-success:hover { background-color: #b3171a; }
+    </style>
+</head>
+<body class="p-5">
+    <div class="container p-4 shadow-lg rounded" style="max-width: 700px;">
+        <h2 class="mb-4 text-danger fw-bold text-uppercase">Đăng bài viết mới</h2>
+        
+        <form action="/admin/dang-tin" method="POST">
+            <div class="mb-3">
+                <label class="form-label fw-bold">Tiêu đề</label>
+                <input type="text" name="tieuDe" class="form-control" placeholder="Ví dụ: Man City thắng lớn" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Giải đấu (Chủ đề)</label>
+                <select name="chude" class="form-select" required>
+                    <option value="" selected disabled>-- Chọn giải đấu --</option>
+                    <% if (dsChuDe && dsChuDe.length > 0) { %>
+                        <% dsChuDe.forEach(cd => { %>
+                            <option value="<%= cd.ten %>"><%= cd.ten %></option>
+                        <% }) %>
+                    <% } %>
+                </select>
+                <div class="form-text text-muted small mt-1">Dữ liệu được lấy tự động từ Database.</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Slug (viết-lien-khong-dau)</label>
+                <input type="text" name="slug" class="form-control" placeholder="man-city-thang-lon" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Link hình ảnh</label>
+                <input type="text" name="hinhAnh" class="form-control" placeholder="https://link-anh.jpg" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Tóm tắt</label>
+                <textarea name="tomTat" class="form-control" rows="2" placeholder="Tóm tắt ngắn gọn nội dung bài viết..." required></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Nội dung chi tiết</label>
+                <textarea name="noiDung" class="form-control" rows="6" placeholder="Viết nội dung bài viết tại đây..." required></textarea>
+            </div>
+
+            <div class="d-grid gap-2 mt-4">
+                <button type="submit" class="btn btn-success p-2">ĐĂNG BÀI NGAY</button>
+                <a href="/admin" class="btn btn-outline-secondary">Hủy bỏ & Quay lại</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

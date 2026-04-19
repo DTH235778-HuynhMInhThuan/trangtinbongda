@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Trang Tin Bóng Đá - BÓNG ĐÁ 24H</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #121212; color: white; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar { border-bottom: 2px solid #e21e22; }
+        .card { transition: transform 0.3s, box-shadow 0.3s; border: none; background-color: #1e1e1e; color: white; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+        .card-img-top { object-fit: cover; }
+        .btn-primary { background-color: #e21e22; border: none; font-weight: bold; }
+        .btn-primary:hover { background-color: #b3171a; }
+        .section-title { border-left: 5px solid #e21e22; padding-left: 15px; margin-bottom: 25px; text-transform: uppercase; font-weight: bold; }
+        .small-news-link:hover { color: #e21e22 !important; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 shadow sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-danger fs-3" href="/">BÓNG ĐÁ 24H</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <% dsChuDe.forEach(cd => { %>
+                        <li class="nav-item">
+                            <a class="nav-link text-capitalize" href="/chu-de/<%= cd.ten %>"><%= cd.ten %></a>
+                        </li>
+                    <% }) %>
+                </ul>
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <% if (user) { %>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center fw-bold text-white" 
+                               href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <img src="https://cdn-icons-png.flaticon.com/512/149/149071.png" width="25" class="rounded-circle me-2">
+                                <span>Chào, <%= user.tenDangNhap %></span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end bg-dark border-secondary shadow">
+                                <% if (user.vaiTro === 'admin') { %>
+                                    <li><a class="dropdown-item text-white" href="/admin">Quản trị hệ thống</a></li>
+                                    <li><a class="dropdown-item text-white" href="/admin/users">Quản lý người xem</a></li>
+                                <% } %>
+                                <li><hr class="dropdown-divider border-secondary"></li>
+                                <li>
+                                    <a class="dropdown-item text-danger fw-bold" href="/dang-xuat">
+                                        <i class="bi bi-box-arrow-right"></i> ĐĂNG XUẤT
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    <% } else { %>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="/dang-ky">Đăng ký</a>
+                        </li>
+                        <li class="nav-item ms-lg-2">
+                            <a class="btn btn-danger btn-sm px-4 fw-bold shadow-sm" href="/dang-nhap">ĐĂNG NHẬP</a>
+                        </li>
+                    <% } %>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mb-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <form action="/tim-kiem" method="GET" class="d-flex">
+                    <input class="form-control me-2 border-0 shadow-sm" type="search" name="keyword" placeholder="Tìm kiếm tin tức bóng đá..." required>
+                    <button class="btn btn-primary px-4" type="submit">Tìm</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <% if (typeof tieudeTrang == 'undefined' || tieudeTrang == null) { %>
+            <div class="row mb-5">
+                <div class="col-md-8">
+                    <h3 class="section-title text-danger">Tin tiêu điểm</h3>
+                    <% if (typeof tinNoiBat !== 'undefined' && tinNoiBat) { %>
+                    <div class="card border-0 shadow-lg overflow-hidden">
+                        <img src="<%= tinNoiBat.hinhAnh %>" class="card-img-top" style="height: 400px;">
+                        <div class="card-body p-4">
+                            <span class="badge bg-danger mb-2"><%= tinNoiBat.chude %></span>
+                            <h2 class="card-title fw-bold"><%= tinNoiBat.tieuDe %></h2>
+                            <p class="card-text text-secondary"><%= tinNoiBat.tomTat %></p>
+                            <a href="/tin-tuc/<%= tinNoiBat.slug %>" class="btn btn-primary">ĐỌC CHI TIẾT</a>
+                        </div>
+                    </div>
+                    <% } %>
+                </div>
+
+                <div class="col-md-4">
+                    <h3 class="section-title text-warning">Mới cập nhật</h3>
+                    <div class="list-group list-group-flush shadow-sm rounded">
+                        <% if (typeof tinMoiKhac !== 'undefined') { tinMoiKhac.forEach(item => { %>
+                            <div class="list-group-item bg-dark border-secondary p-3">
+                                <div class="d-flex align-items-center">
+                                    <img src="<%= item.hinhAnh %>" style="width: 80px; height: 60px; object-fit: cover;" class="rounded me-3 border border-secondary">
+                                    <a href="/tin-tuc/<%= item.slug %>" class="text-white text-decoration-none small-news-link fw-bold"><%= item.tieuDe %></a>
+                                </div>
+                            </div>
+                        <% })} %>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-5">
+                <h3 class="section-title text-info">Tin tức khác</h3>
+                <div class="row">
+                    <% if (typeof dsBaiViet !== 'undefined') { dsBaiViet.forEach(item => { %>
+                        <div class="col-md-3 mb-4">
+                            <div class="card h-100 border-0 shadow-sm">
+                                <img src="<%= item.hinhAnh %>" class="card-img-top" style="height: 160px;">
+                                <div class="card-body p-3">
+                                    <a href="/tin-tuc/<%= item.slug %>" class="text-white text-decoration-none fw-bold small"><%= item.tieuDe %></a>
+                                </div>
+                            </div>
+                        </div>
+                    <% })} %>
+                </div>
+            </div>
+
+        <% } else { %>
+            <h2 class="section-title text-danger"><%= tieudeTrang %></h2>
+            <div class="row">
+                <% if (typeof dsBaiViet !== 'undefined' && dsBaiViet.length > 0) { %>
+                    <% dsBaiViet.forEach(post => { %>
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100 shadow-sm">
+                                <img src="<%= post.hinhAnh %>" class="card-img-top" style="height: 200px;">
+                                <div class="card-body">
+                                    <span class="badge bg-danger mb-2"><%= post.chude %></span>
+                                    <h5 class="card-title fw-bold"><%= post.tieuDe %></h5>
+                                    <p class="card-text text-secondary small"><%= post.tomTat %></p>
+                                    <a href="/tin-tuc/<%= post.slug %>" class="btn btn-primary btn-sm">Đọc tiếp</a>
+                                </div>
+                            </div>
+                        </div>
+                    <% }) %>
+                <% } %>
+            </div>
+        <% } %>
+    </div>
+
+    <footer class="bg-dark text-white text-center py-5 mt-5 border-top border-danger">
+        <div class="container">
+            <h4 class="fw-bold text-danger mb-3">BÓNG ĐÁ 24H</h4>
+            <p class="mb-1">Hệ thống cập nhật tin tức bóng đá tự động</p>
+            <p class="small text-secondary">© 2026 Bản quyền thuộc về Huỳnh Minh Thuận</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
