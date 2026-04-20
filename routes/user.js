@@ -1,20 +1,33 @@
 const express = require('express');
 const router = express.Router();
 const BaiViet = require('../models/BaiViet');
+const ChuDe = require('../models/ChuDe');
 
 // Route Trang chủ (Chia khối)
 router.get('/', async (req, res) => {
     try {
-        const tinNoiBat = await BaiViet.findOne().sort({ createdAt: -1 });
-        const tinMoiKhac = await BaiViet.find().sort({ createdAt: -1 }).skip(1).limit(4);
-        const tinNgoaiHang = await BaiViet.find({ chude: 'Ngoại Hạng Anh' }).sort({ createdAt: -1 }).limit(4);
-        const tinLaliga = await BaiViet.find({ chude: 'Laliga' }).sort({ createdAt: -1 }).limit(4);
-        const tinChampionsLeague = await BaiViet.find({ chude: 'Champions League' }).sort({ createdAt: -1 }).limit(4);
-        const tinSeria = await BaiViet.find({ chude: 'Seria' }).sort({ createdAt: -1 }).limit(4);
+        // 1. Tin tiêu điểm (To nhất bên trái)
+        const tinTieuDiem = await BaiViet.findOne().sort({ luotXem: -1 });
 
+        // 2. Tin mới nhất (Để hiện ở cột bên phải)
+        // Lưu ý: Bỏ .skip(1) để tin mới nhất hiện ở đây, không bị trôi đi đâu cả
+        const tinMoiKhac = await BaiViet.find().sort({ _id: -1 }).limit(5);
+
+        // 3. Các tin theo chủ đề (Để hiện ở phần dưới)
+        const tinNgoaiHang = await BaiViet.find({ chude: 'Ngoại Hạng Anh' }).sort({ _id: -1 }).limit(4);
+        const tinLaliga = await BaiViet.find({ chude: 'Laliga' }).sort({ _id: -1 }).limit(4);
+        const tinChampionsLeague = await BaiViet.find({ chude: 'Champions League' }).sort({ _id: -1 }).limit(4);
+        const tinSeria = await BaiViet.find({ chude: 'Seria' }).sort({ _id: -1 }).limit(4);
+        const dsChuDe = await ChuDe.find() || [];
         res.render('index', { 
-            tinNoiBat, tinMoiKhac, tinNgoaiHang, tinLaliga, 
-            tinChampionsLeague, tinSeria, tieudeTrang: null 
+            tinTieuDiem, 
+            tinMoiKhac, // Biến này dùng cho cột phải "MỚI CẬP NHẬT"
+            tinNgoaiHang, 
+            tinLaliga,
+            tinSeria, 
+            tinChampionsLeague, 
+            dsChuDe,
+            tieudeTrang: null 
         });
     } catch (err) {
         res.status(500).send("Lỗi server");
